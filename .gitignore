@@ -1,0 +1,7 @@
+venv/
+.env
+__pycache__/
+*.pyc
+*.db
+health_report.json
+.pytest_cache/
