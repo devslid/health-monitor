@@ -35,8 +35,11 @@ async def main() -> HealthReport:
 
     save_report(report, REPORT_PATH)
 
-    await init_db(DB_PATH)
-    await save_to_db(report, DB_PATH)
+    try:
+        await init_db(DB_PATH)
+        await save_to_db(report, DB_PATH)
+    except Exception as exc:
+        logger.error("Failed to save to SQLite: %s", exc)
 
     await send_slack_alert(report)
 

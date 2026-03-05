@@ -1,0 +1,10 @@
+venv/
+.git/
+.env
+__pycache__/
+*.pyc
+*.db
+health_report.json
+.pytest_cache/
+tests/
+CLAUDE.md

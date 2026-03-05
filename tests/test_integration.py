@@ -113,9 +113,11 @@ class TestIntegrationFlow:
         assert restored.results[0].name == report.results[0].name
         assert restored.results[0].status == report.results[0].status
 
-    def test_load_real_endpoints_file(self):
-        endpoints = load_endpoints(Path(__file__).parent.parent / "endpoints.json")
-        assert len(endpoints) == 4
-        names = [ep.name for ep in endpoints]
-        assert "Users API" in names
-        assert "Broken API" in names
+
+
+def test_load_real_endpoints_file():
+    endpoints = load_endpoints(Path(__file__).parent.parent / "endpoints.json")
+    assert len(endpoints) == 4
+    names = [ep.name for ep in endpoints]
+    assert "Users API" in names
+    assert "Broken API" in names

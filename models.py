@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal, Optional
 
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, HttpUrl, model_validator
 
 
 class EndpointConfig(BaseModel):
@@ -13,6 +13,18 @@ class EndpointConfig(BaseModel):
     url: HttpUrl
     method: str = "GET"
     expected_status: int = 200
+    _raw_url: str = ""
+
+    @model_validator(mode="before")
+    @classmethod
+    def capture_raw_url(cls, data):
+        if isinstance(data, dict) and "url" in data:
+            data["_raw_url"] = data["url"]
+        return data
+
+    def get_url(self) -> str:
+        """Return original URL without trailing slash normalization."""
+        return self._raw_url or str(self.url)
 
 
 class CheckResult(BaseModel):

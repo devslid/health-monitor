@@ -28,7 +28,7 @@ async def check_endpoint(
     client: httpx.AsyncClient,
     endpoint: EndpointConfig,
 ) -> CheckResult:
-    url = str(endpoint.url)
+    url = endpoint.get_url()
     last_error: str | None = None
 
     for attempt in range(1 + MAX_RETRIES):
