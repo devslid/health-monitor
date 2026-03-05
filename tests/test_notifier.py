@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 
 import httpx
@@ -51,7 +52,9 @@ class TestSendSlackAlert:
         await send_slack_alert(sample_report_failed)
         assert route.called
         request_body = route.calls[0].request
-        assert b"Health Check Alert" in request_body.content
+        payload = json.loads(request_body.content)
+        assert "text" in payload
+        assert "Health Check Alert" in payload["text"]
 
     @respx.mock
     async def test_webhook_error_does_not_raise(self, sample_report_failed, monkeypatch):

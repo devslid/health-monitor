@@ -19,6 +19,10 @@ class TestEndpointConfig:
         assert ep.method == "GET"
         assert ep.expected_status == 200
 
+    def test_get_url_preserves_original(self):
+        ep = EndpointConfig(name="Test", url="https://example.com/users")
+        assert ep.get_url() == "https://example.com/users"
+
     def test_invalid_url(self):
         with pytest.raises(ValidationError):
             EndpointConfig(name="Test", url="not-a-url")

@@ -94,14 +94,45 @@ python monitor.py
 
 ## Docker
 
+### Передумови
+
+- Docker та Docker Compose встановлені
+- Файл `.env` створено (скопіювати з `.env.example`)
+
+### Крок за кроком
+
 ```bash
-# Зібрати та запустити
+# 1. Створити .env файл з налаштуваннями
+cp .env.example .env
+# Відредагувати .env — вказати SLACK_WEBHOOK_URL (опціонально)
+
+# 2. Зібрати образ та запустити через docker compose
 docker compose up --build
 
-# Або без compose
-docker build -t monitor .
-docker run --rm --env-file .env monitor
+# Або вручну:
+docker build -t health-monitor .
+docker run --rm --env-file .env health-monitor
 ```
+
+### Що відбувається при запуску
+
+1. Збирається Docker-образ на базі `python:3.12-slim`
+2. Встановлюються залежності з `requirements.txt`
+3. Запускається `python monitor.py`
+4. Перевіряються всі ендпоінти з `endpoints.json`
+5. Результат зберігається у `health_report.json` та SQLite
+6. Якщо є SLACK_WEBHOOK_URL — надсилається алерт у Slack
+7. Якщо є failed-ендпоінти — контейнер завершується з кодом 1
+
+### Slack-інтеграція в Docker
+
+Щоб отримувати алерти у Slack, додайте webhook URL у `.env`:
+
+```
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/T.../B.../xxx
+```
+
+Без цієї змінної алерт буде виведено у stdout контейнера.
 
 ## Тести
 
@@ -125,11 +156,16 @@ pytest tests/ -v
 │   ├── test_checker.py
 │   ├── test_notifier.py
 │   ├── test_storage.py
-│   └── test_integration.py
+│   ├── test_integration.py
+│   ├── test_e2e.py     # E2E тести з реальним API
+│   └── test_dag.py     # Тести Airflow DAG
 ├── endpoints.json
 ├── requirements.txt
+├── pytest.ini
 ├── Dockerfile
-└── docker-compose.yml
+├── docker-compose.yml
+├── .env.example
+└── .dockerignore
 ```
 
 ## Стек

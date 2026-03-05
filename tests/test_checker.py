@@ -91,9 +91,12 @@ class TestCheckEndpoint:
         assert route.call_count == 3  # 1 + 2 retries for 5xx
 
     @respx.mock
-    async def test_slow_response_no_retry(self, ok_endpoint):
+    async def test_slow_response_no_retry(self, ok_endpoint, monkeypatch):
+        import checker
+        monkeypatch.setattr(checker, "SLOW_THRESHOLD_MS", 50)
+
         async def slow_response(request):
-            await asyncio.sleep(2.1)
+            await asyncio.sleep(0.1)
             return httpx.Response(200)
 
         route = respx.get("https://test.com/ok").mock(side_effect=slow_response)

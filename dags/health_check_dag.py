@@ -28,10 +28,26 @@ default_args = {
 }
 
 
+def _run_async(coro):
+    """Run async coroutine safely, even if an event loop is already running."""
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+
+    if loop and loop.is_running():
+        # Some Airflow executors already have an event loop running.
+        # In that case, run the coroutine in a separate thread.
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            return pool.submit(asyncio.run, coro).result()
+    return asyncio.run(coro)
+
+
 def run_health_check_task(**kwargs):
     from monitor import main as monitor_main
 
-    report = asyncio.run(monitor_main())
+    report = _run_async(monitor_main())
 
     if report.summary.failed > 0:
         raise Exception(

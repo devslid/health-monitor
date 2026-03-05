@@ -44,6 +44,17 @@ class TestStorage:
             row = await cursor.fetchone()
         assert row[0] == 2
 
+    async def test_init_db_idempotent(self, tmp_path):
+        db_path = tmp_path / "test.db"
+        await init_db(db_path)
+        await init_db(db_path)  # should not raise
+        async with aiosqlite.connect(str(db_path)) as db:
+            cursor = await db.execute(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='health_checks'"
+            )
+            row = await cursor.fetchone()
+        assert row[0] == 1
+
     async def test_raw_json_roundtrip(self, tmp_path, sample_report_failed):
         db_path = tmp_path / "test.db"
         await init_db(db_path)
